@@ -7,37 +7,32 @@ const IndexedDBStorage = () => {
   
 
   useEffect(() => {
+    let active = true;
+    const indexedDBSDK = new lionxStorage("indexedDB", "userData", 1);
+
+    const getIndexedDBData = async () => {
+      try {
+        await indexedDBSDK.init(["user", "fruits"]);
+        await indexedDBSDK.set("user", { id: 1, name: "John" });
+        const retrieveUsersData = await indexedDBSDK.get("user");
+        if (active) setUser(retrieveUsersData);
+
+        await indexedDBSDK.set("fruits", { id: 123, name: "Apple", price: 200 });
+        await indexedDBSDK.set("fruits", { id: 124, name: "Banana", price: 100 });
+        await indexedDBSDK.set("fruits", { id: 125, name: "Cherry", price: 150 });
+        const retrieveFruitsData = await indexedDBSDK.get("fruits");
+        if (active) setFruits(retrieveFruitsData);
+      } catch (error) {
+        console.log("IndexedDB caught error : ", error);
+      }
+    };
+
     getIndexedDBData();
+    return () => {
+      active = false;
+      indexedDBSDK.destroy();
+    };
   }, []);
-
-  const getIndexedDBData = async () => {
-    try {
-      const indexedDBSDK = new lionxStorage("indexedDB", "userData", 1);
-
-      indexedDBSDK.init(["user", "fruits"]); // here we can pass multiple stores names to create all at once
-    
-      // setting data
-      indexedDBSDK.set("user", { id: 1, name: "John" });
-
-      // getting data
-      const retrieveUsersData = await indexedDBSDK.get("user");
-
-      // storing in local state
-      setUser(retrieveUsersData);
-
-      // setting data
-      indexedDBSDK.set("fruits", { id: 123, name: "Apple", price: 200 });
-      indexedDBSDK.set("fruits", { id: 124, name: "Banana", price: 100 });
-      indexedDBSDK.set("fruits", { id: 125, name: "Cherry", price: 150 });
-
-      // getting data 
-      const retrieveFruitsData = await indexedDBSDK.get("fruits");
-      setFruits(retrieveFruitsData);
-
-    } catch (error) {
-      console.log("IndexedDB caught error : ", error);
-    }
-  }
   
 
   return (

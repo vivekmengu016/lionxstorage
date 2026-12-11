@@ -1,7 +1,36 @@
 {
   "name": "lionxstorage",
-  "description": "A versatile JavaScript SDK for seamless data storage in user-centric environments, including localStorage, sessionStorage, cookies, and IndexedDB.",
+  "version": "0.2.0",
+  "description": "Secure browser and server storage for localStorage, sessionStorage, cookies, IndexedDB, Cache Storage, OPFS, memory, and files.",
   "author": "vivekmengu016",
+  "license": "MIT",
+  "private": false,
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "browser": "dist/lionxstorage.js",
+  "jsdelivr": "dist/lionxstorage.js",
+  "unpkg": "dist/lionxstorage.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "keywords": [
     "localStorage",
     "sessionStorage",
@@ -19,59 +48,42 @@
     "indexedDB api",
     "local storage",
     "session storage",
-    "cookie usage"
+    "cookie usage",
+    "cache storage",
+    "opfs",
+    "memory storage",
+    "file storage",
+    "encrypted storage",
+    "bulk storage"
   ],
-  "version": "0.1.9",
-  "private": false,
-  "main": "dist/index.cjs.js",
-  "module": "dist/index.esm.js",
-  "files": [
-    "dist",
-    "README.md"
-  ],
+  "homepage": "https://github.com/vivekmengu016/lionxstorage#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vivekmengu016/lionxstorage.git"
   },
-  "license": "MIT",
-  "dependencies": {
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1"
+  "bugs": {
+    "url": "https://github.com/vivekmengu016/lionxstorage/issues"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lib": "node scripts/build.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run lib"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.11",
-    "@types/node": "^20.10.6",
-    "@types/react": "^18.2.46",
-    "@types/react-dom": "^18.2.18",
-    "esbuild": "^0.19.11",
-    "typescript": "^5.3.3"
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -5,18 +5,11 @@ const CookieStorage = () => {
   const [user, setUser] = useState({});
 
   useEffect(() => {
-    const storeData = new lionxStorage('cookies');
-
-    // setting data
-    const expireData = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // Set to expire in 30 days
-    storeData.set('user', { name: "john" }, { expires: expireData, path: '/'});
-
-    // getting data
-    const retrieveData = storeData.get("user");
-
-    // store in local state
-    setUser(retrieveData);
-
+    const storeData = new lionxStorage("cookies");
+    const expireData = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    storeData.set("user", { name: "john" }, { expires: expireData, path: "/" });
+    setUser(storeData.get("user") || {});
+    return () => storeData.destroy();
   }, []);
 
   return (

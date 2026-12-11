@@ -3,17 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>lionxStorage</title>
   </head>
   <body>
     <script src="https://cdn.jsdelivr.net/npm/lionxstorage@latest/dist/lionxstorage.js"></script>
     <script>
-      // Create an instance with the desired storage type
-      const storeData = new lionxStorage("localStorage");
-      storeData.set("key", "value");
+      const preferenceStore = new lionxStorage({
+        type: "localStorage",
+        name: "preference",
+      });
 
-      // Get data
-      console.log(storeData.get("key")); // Output: 'value'
+      preferenceStore.set("theme", "dark");
+      preferenceStore.set("city", "Hyderabad");
+
+      console.log(preferenceStore.get("theme"));
+      console.log(preferenceStore.getMany(["theme", "city"]));
     </script>
   </body>
 </html>

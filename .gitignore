@@ -14,6 +14,7 @@
 # lib
 /dist
 build.js
+.lionxstorage/
 
 
 # misc

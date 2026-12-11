@@ -5,6 +5,7 @@ import LocalStorage from "./examples/LocalStorage";
 import SessionStorage from "./examples/SessionStorage";
 import CookieStorage from "./examples/Cookies";
 import IndexedDBStorage from "./examples/IndexedDB";
+import Capabilities from "./examples/Capabilities";
 
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 root.render(
@@ -13,5 +14,6 @@ root.render(
     <SessionStorage />
     <CookieStorage />
     <IndexedDBStorage />
+    <Capabilities />
   </React.StrictMode>
 );

@@ -5,17 +5,10 @@ const SessionStorage = () => {
   const [user, setUser] = useState({});
 
   useEffect(() => {
-    const storeData = new lionxStorage('sessionStorage');
-
-    // setting data
-    storeData.set('user', { name: "john" });
-
-    // getting data
-    const retrieveData = storeData.get("user");
-
-    // store in local state
-    setUser(retrieveData);
-
+    const storeData = new lionxStorage("sessionStorage");
+    storeData.set("user", { name: "john" });
+    setUser(storeData.get("user") || {});
+    return () => storeData.destroy();
   }, []);
   
 
