@@ -121,8 +121,36 @@ Here is a list of lionxStorage API methods along with their arguments and explan
     1. `key: string` **[Required]** The key (or object store name for `indexedDB`).
     2. `id?: any` **[Optional]** Record ID when deleting from `indexedDB`.
 
-### 🔸 Bulk Operations: `setMany`, `getMany`, `removeMany`, `getAll`, `keys`, `has`, `clear`
-  - Read, write, or delete multiple entries in a single call.
+### 🔸 `store.setMany(entries, options?)`
+  - Writes multiple key-value pairs in a single call. For `indexedDB`, pass `(objectStoreName, records, options?)`.
+    1. `entries: Record<string, any> | Array<[string, any]> | Array<{ key: string, value: any }>` **[Required]** The entries to store (up to 5,000 per call). For `indexedDB`, the first argument is `objectStoreName: string` and the second is `records: Array<object>`.
+    2. `options?: Object` **[Optional]** Same options as `set` (`ttl`, `expires`, `silent`, and cookie attributes).
+
+### 🔸 `store.getMany(keys)`
+  - Reads multiple keys in a single call and returns an object mapping each key to its value (or `null` if missing/expired). For `indexedDB`, pass `(objectStoreName, ids)` to receive an array of records.
+    1. `keys: string[]` **[Required]** The list of keys to retrieve (up to 5,000 per call). For `indexedDB`, pass `objectStoreName: string` followed by `ids: any[]`.
+
+### 🔸 `store.removeMany(keys)`
+  - Removes multiple keys in a single call. For `indexedDB`, pass `(objectStoreName, ids)`.
+    1. `keys: string[]` **[Required]** The list of keys to delete (up to 5,000 per call). For `indexedDB`, pass `objectStoreName: string` followed by `ids: any[]`.
+
+### 🔸 `store.getAll(storeName?)`
+  - Returns an object containing all key-value pairs belonging to this instance's namespace. For `indexedDB`, returns all records in the specified object store.
+    1. `storeName?: string` **[Optional / Required for `indexedDB`]** The object store name when using `indexedDB`.
+
+### 🔸 `store.keys()`
+  - Returns an array of all keys belonging to this instance's namespace (not used for `indexedDB`; use `get(storeName)` instead).
+
+### 🔸 `store.has(key, id?)`
+  - Checks whether a key exists and is not expired, returning `true` or `false`.
+    1. `key: string` **[Required]** The key (or object store name for `indexedDB`).
+    2. `id?: any` **[Optional / Required for `indexedDB`]** Record ID when checking `indexedDB`.
+
+### 🔸 `store.clear(storeName?)`
+  - Removes all keys belonging to this instance's namespace without touching other instances or unrelated keys.
+    1. `storeName?: string` **[Optional / Required for `indexedDB`]** The object store name to clear when using `indexedDB`.
+
+#### Bulk Operations Example
 
 ```javascript
 const preferenceStore = new lionxStorage({
@@ -130,7 +158,7 @@ const preferenceStore = new lionxStorage({
   name: "preference",
 });
 
-// Bulk write (accepts an object, [key, value] tuples, or { key, value } objects)
+// Bulk write
 preferenceStore.setMany({
   theme: "dark",
   city: "Hyderabad",
@@ -141,10 +169,8 @@ preferenceStore.setMany({
 const settings = preferenceStore.getMany(["theme", "city", "currency", "missing"]);
 // { theme: "dark", city: "Hyderabad", currency: "INR", missing: null }
 
-// Bulk remove
+// Bulk remove & inspect
 preferenceStore.removeMany(["currency"]);
-
-// Inspect & clear (scoped to this instance's namespace only)
 preferenceStore.keys();       // ["theme", "city"]
 preferenceStore.getAll();     // { theme: "dark", city: "Hyderabad" }
 preferenceStore.has("theme"); // true
@@ -154,9 +180,11 @@ preferenceStore.clear();
 ### 🔸 `store.destroy()`
   - Releases the instance cleanly without memory leaks: closes `indexedDB` connections, clears `memory` storage, drops hook references, and wipes in-memory encryption key handles. Persistent browser and file data stays intact until you call `clear()`.
 
-### 🔸 Static Helpers: `lionxStorage.supported()` & `lionxStorage.environment()`
-  - `lionxStorage.supported()` returns an array of storage types available in the current environment.
-  - `lionxStorage.environment()` returns `"browser"` or `"server"`.
+### 🔸 `lionxStorage.supported()`
+  - Static helper that returns an array of storage types supported in the current runtime environment (e.g., `["localStorage", "sessionStorage", "cookies", "indexedDB", "cache", "opfs", "memory"]` in the browser, or `["cookies", "memory", "file"]` in Node.js).
+
+### 🔸 `lionxStorage.environment()`
+  - Static helper that detects the current runtime and returns `"browser"` or `"server"`.
 
 <br/>
 

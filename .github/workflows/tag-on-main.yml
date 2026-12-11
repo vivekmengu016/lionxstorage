@@ -1,0 +1,84 @@
+name: Auto Tag on Main
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate version and create tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESULT=$(node -e '
+            const { execFileSync } = require("child_process");
+            const pkg = require("./package.json");
+            const version = String(pkg.version || "").trim();
+
+            const parse = (v) => {
+              const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(v);
+              return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+            };
+            const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+            const next = parse(version);
+            if (!next) {
+              console.error(`Invalid semver version in package.json: "${version}"`);
+              process.exit(1);
+            }
+
+            const rawTags = execFileSync("git", ["tag", "--list"], { encoding: "utf8" })
+              .split("\n")
+              .map((t) => t.trim())
+              .filter(Boolean);
+
+            const tagName = `v${version}`;
+            if (rawTags.includes(tagName) || rawTags.includes(version)) {
+              console.log(`SKIP: Tag ${tagName} already exists.`);
+              process.exit(0);
+            }
+
+            const semverTags = rawTags
+              .map((t) => ({ tag: t, parts: parse(t) }))
+              .filter((t) => t.parts !== null)
+              .sort((a, b) => cmp(a.parts, b.parts));
+
+            if (semverTags.length > 0) {
+              const latest = semverTags[semverTags.length - 1];
+              if (cmp(next, latest.parts) <= 0) {
+                console.error(
+                  `package.json version (${version}) must be greater than the latest existing tag (${latest.tag}).`
+                );
+                process.exit(1);
+              }
+            }
+
+            console.log(`CREATE:${tagName}`);
+          ')
+
+          echo "$RESULT"
+          if [[ "$RESULT" == CREATE:* ]]; then
+            TAG_NAME="${RESULT#CREATE:}"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+            git push origin "$TAG_NAME"
+            echo "Created and pushed tag $TAG_NAME"
+          fi
