@@ -19,8 +19,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          registry-url: "https://registry.npmjs.org"
           cache: "npm"
+
+      - name: Upgrade npm for Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Show npm version
+        run: npm --version
 
       - name: Verify release tag matches package.json version
         shell: bash
@@ -49,5 +54,3 @@ jobs:
 
       - name: Publish to npm
         run: npm publish --provenance --access public --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
