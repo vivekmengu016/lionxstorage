@@ -1,6 +1,6 @@
 {
   "name": "lionxstorage",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Secure browser and server storage for localStorage, sessionStorage, cookies, IndexedDB, Cache Storage, OPFS, memory, and files.",
   "author": "vivekmengu016",
   "license": "MIT",
